@@ -59,7 +59,7 @@ async function createPage(page: TemplatePage, sortOrder: number) {
 
 function siteConfig({ siteName, placeholder, colors, pages }: Template) {
   // Listed one by one, so the order stays when more pages are added.
-  const menuItems = placeholder ? [] : pages.filter(p => p.pageType !== 'blog').map(p => ({
+  const menuItems = pages.filter(p => p.pageType !== 'blog').map(p => ({
     customText: p.title, customUrl: p.slug ? '' : '/', isCustomUrl: !p.slug, pageSlug: p.slug,
   }));
   return {
