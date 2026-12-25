@@ -3,9 +3,10 @@
 // Delegates block rendering to the same BlockRenderer used by the CMS catch-all route.
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/db';
+import { siteUrl } from '@/lib/site-url';
 import BlockRenderer from '@/components/blocks/BlockRenderer';
 import type { BlockData } from '@/lib/blocks/types';
-import { getBreadcrumbTrail } from '@/lib/page-utils';
+import { getBreadcrumbTrail, getBlogPosts } from '@/lib/page-utils';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
@@ -34,16 +35,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     select: { title: true, description: true, ogImage: true, metaKeywords: true },
   });
 
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://brix-cms.com';
+  const baseUrl = siteUrl();
 
   return {
+    metadataBase: baseUrl ? new URL(baseUrl) : undefined,
+    alternates: baseUrl ? { canonical: `${baseUrl}/blog/${slug}` } : undefined,
     title: page?.title ?? 'Blog',
     description: page?.description ?? '',
     keywords: page?.metaKeywords || undefined,
     openGraph: {
       title: page?.title ?? 'Blog',
       description: page?.description ?? '',
-      url: `${baseUrl}/blog/${slug}`,
+      url: baseUrl && `${baseUrl}/blog/${slug}`,
       type: 'article',
       images: page?.ogImage ? [{ url: page.ogImage }] : [],
     },
@@ -76,6 +79,7 @@ export default async function BlogPostPage({ params }: Props) {
 
   const hasBreadcrumb = page.blocks.some(b => b.type === 'BreadcrumbBlock');
   const breadcrumb = hasBreadcrumb ? await getBreadcrumbTrail(page) : undefined;
+  const posts = page.blocks.some(b => b.type === 'BlogListBlock') ? await getBlogPosts() : undefined;
 
   return (
     <article>
@@ -117,6 +121,7 @@ export default async function BlogPostPage({ params }: Props) {
                   jsonData: c.jsonData,
                 }))}
                 breadcrumb={breadcrumb}
+                posts={posts}
               />
             </div>
           );

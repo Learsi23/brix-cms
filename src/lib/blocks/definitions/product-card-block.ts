@@ -21,6 +21,7 @@ registerBlock({
     { name: 'Badge', type: 'text', title: 'Badge Label (e.g. "Sale")', placeholder: 'New, Sale, Hot' },
     { name: 'ButtonText', type: 'text', title: 'Button Text', defaultValue: 'View Details' },
     { name: 'ButtonUrl', type: 'url', title: 'Button URL', placeholder: '/products/blue-t-shirt' },
+    { name: 'AccentColor', type: 'color', title: 'Price and Button Color', defaultValue: '#2563eb' },
     { name: 'BackgroundColor', type: 'color', title: 'Card Background Color', defaultValue: '#ffffff' },
     // Not yet rendered by ProductCardBlock.tsx (kept for forward-compat with a
     // richer card / product detail view) — safe to leave blank.

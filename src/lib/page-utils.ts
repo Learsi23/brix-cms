@@ -47,6 +47,31 @@ export async function resolvePageByPath(path: string) {
   return page;
 }
 
+export interface BlogPost {
+  title: string;
+  slug: string;
+  image?: string;
+  excerpt?: string;
+  date?: string;
+  author?: string;
+}
+
+/** Published pages of type "blog", newest first. */
+export async function getBlogPosts(): Promise<BlogPost[]> {
+  const pages = await prisma.page.findMany({
+    where: { pageType: 'blog', isPublished: true },
+    orderBy: { publishedAt: 'desc' },
+    select: { title: true, slug: true, ogImage: true, description: true, publishedAt: true, createdAt: true },
+  });
+  return pages.map(p => ({
+    title: p.title,
+    slug: p.slug,
+    image: p.ogImage ?? undefined,
+    excerpt: p.description ?? undefined,
+    date: (p.publishedAt ?? p.createdAt).toISOString().slice(0, 10),
+  }));
+}
+
 export interface BreadcrumbEntry {
   title: string;
   path: string;

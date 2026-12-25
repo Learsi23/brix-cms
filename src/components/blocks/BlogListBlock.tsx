@@ -1,16 +1,8 @@
 import type { BlockData } from '@/lib/blocks/types';
 import { getFieldValue } from '@/lib/blocks/types';
+import type { BlogPost } from '@/lib/page-utils';
 
-interface BlogPost {
-  title: string;
-  slug: string;
-  image?: string;
-  excerpt?: string;
-  date?: string;
-  author?: string;
-}
-
-export default function BlogListBlock({ data }: { data: BlockData }) {
+export default function BlogListBlock({ data, blogPages = [] }: { data: BlockData; blogPages?: BlogPost[] }) {
   const title = getFieldValue(data, 'Title', 'Latest Posts');
   const postsJson = getFieldValue(data, 'PostsJson', '[]');
   const columns = getFieldValue(data, 'Columns', '3');
@@ -24,12 +16,15 @@ export default function BlogListBlock({ data }: { data: BlockData }) {
   const btnColor = getFieldValue(data, 'ButtonColor', '#3b82f6');
   const urlPrefix = getFieldValue(data, 'UrlPrefix', '/blog');
 
+  // A list written by hand wins; without one, the site's own blog pages are shown.
   let posts: BlogPost[] = [];
   try {
-    posts = JSON.parse(postsJson);
-  } catch {
-    posts = [];
-  }
+    const written = JSON.parse(postsJson);
+    if (Array.isArray(written)) posts = written;
+  } catch { /* not valid JSON: treat it as empty */ }
+  if (posts.length === 0) posts = blogPages;
+  const maxPosts = parseInt(getFieldValue(data, 'MaxPosts', ''), 10);
+  if (maxPosts > 0) posts = posts.slice(0, maxPosts);
 
   const colClass = columns === '2' ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3';
 
@@ -43,7 +38,7 @@ export default function BlogListBlock({ data }: { data: BlockData }) {
         )}
         {posts.length === 0 ? (
           <p style={{ color: textColor }} className="text-center opacity-60">
-            No posts to display. Add posts in the PostsJson field.
+            No posts yet. Create a page of type Blog and publish it.
           </p>
         ) : (
           <div className={`grid ${colClass} gap-6`}>

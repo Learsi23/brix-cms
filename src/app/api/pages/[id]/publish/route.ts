@@ -91,7 +91,7 @@ export async function POST(req: NextRequest, { params }: Params) {
     if (page.slug && page.slug !== data.slug) {
       await removePageFromNav(page.slug);
     }
-    await addPageToNav(data.title, (data.slug || '').toLowerCase().trim().replace(/\s+/g, '-'), !!data.parentId);
+    if (page.pageType !== 'blog') await addPageToNav(data.title, (data.slug || '').toLowerCase().trim().replace(/\s+/g, '-'), !!data.parentId);
 
     // Delete the remaining demo/seed pages when the first real page is
     // published (equivalent to PublishPage in ManagerController.cs). Seeds

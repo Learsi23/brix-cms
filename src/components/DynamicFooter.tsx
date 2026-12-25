@@ -31,6 +31,7 @@ interface FooterSettings {
   socialMediaColumnTitle: string;
   socialMedia: SocialMedia[];
   showCopyrightRow: boolean;
+  showBuiltWith: boolean;
   companyName: string;
   companyNumber: string;
   copyrightText: string;
@@ -47,15 +48,16 @@ const DEFAULTS: FooterSettings = {
   logoWidth: '150px',
   logoPosition: 'left',
   showPagesColumn: true,
-  pagesColumnTitle: 'P\u00e1ginas',
+  pagesColumnTitle: 'Pages',
   pages: [],
   showSocialMediaColumn: true,
-  socialMediaColumnTitle: 'S\u00edguenos',
+  socialMediaColumnTitle: 'Follow us',
   socialMedia: [],
   showCopyrightRow: true,
+  showBuiltWith: true,
   companyName: '',
   companyNumber: '',
-  copyrightText: 'Todos los derechos reservados',
+  copyrightText: 'All rights reserved.',
   showHorizontalLine: true,
   paddingVertical: 'py-6',
   columnsGap: 'gap-8',
@@ -79,7 +81,7 @@ export default async function DynamicFooter() {
   const publishedPages: PageNode[] = await prisma.page.findMany({
     where: { isPublished: true },
     orderBy: { sortOrder: 'asc' },
-    select: { id: true, title: true, slug: true, parentId: true, sortOrder: true, isPublished: true },
+    select: { id: true, title: true, slug: true, parentId: true, sortOrder: true, isPublished: true, pageType: true },
   });
 
   const footerEntries = buildMenuEntries(settings.pages ?? [], publishedPages);
@@ -114,7 +116,7 @@ export default async function DynamicFooter() {
   return (
     <footer className={settings.paddingVertical} style={{ backgroundColor: settings.backgroundColor, color: settings.textColor }}>
       <div className="container mx-auto px-4">
-        <div className={`grid ${gridClass} ${settings.columnsGap || 'gap-8'} mb-8 items-start`}>
+        {columns > 0 && <div className={`grid ${gridClass} ${settings.columnsGap || 'gap-8'} mb-8 items-start`}>
 
           {settings.logo && (
             <div className={settings.logoPosition === 'center' ? 'text-center' : settings.logoPosition === 'right' ? 'text-right' : 'text-left'}>
@@ -172,7 +174,7 @@ export default async function DynamicFooter() {
               </div>
             </div>
           )}
-        </div>
+        </div>}
 
         {settings.showHorizontalLine && (
           <hr className="my-6" style={{ borderColor: settings.textColor, opacity: 0.2 }} />
@@ -181,9 +183,12 @@ export default async function DynamicFooter() {
         {settings.showCopyrightRow && (
           <div className="text-center text-sm opacity-75">
             <p>&copy; {currentYear} {settings.companyName}. {settings.copyrightText}</p>
-            <div className="mt-2 text-xs opacity-50">
-              <a href="https://brix-cms.com" target="_blank" rel="noopener noreferrer">Powered by BrixCMS</a>
-            </div>
+          </div>
+        )}
+
+        {settings.showBuiltWith && (
+          <div className="mt-2 text-center text-xs opacity-75">
+            <a href="https://brixstudiolabs.com" target="_blank" rel="noopener" className="hover:underline">Built with Brix</a>
           </div>
         )}
       </div>

@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
     });
 
     // Sync navbar/footer (like .NET CreatePage does)
-    if (!parentId)
+    if (!parentId && pageType !== 'blog')
       await addPageToNav(title, finalSlug);
 
     return NextResponse.json(page, { status: 201 });

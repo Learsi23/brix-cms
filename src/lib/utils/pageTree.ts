@@ -5,6 +5,7 @@ export interface PageNode {
   parentId: string | null;
   sortOrder: number;
   isPublished: boolean;
+  pageType?: string;
 }
 
 export function getFullPath(page: PageNode, byId: Map<string, PageNode>): string {
@@ -80,11 +81,12 @@ export function buildMenuEntries(
       } else {
         url = '/';
       }
+      if (url === '/') handledSlugs.add('');
       if (itemSlug) handledSlugs.add(itemSlug);
       const text = item.customText?.trim() || matched?.title || 'Link';
       out.push({ url, text, children: matched ? childEntries(matched) : [] });
     }
-    const top = pages.filter(p => !p.parentId).sort((a, b) => a.sortOrder - b.sortOrder);
+    const top = pages.filter(p => !p.parentId && p.pageType !== 'blog').sort((a, b) => a.sortOrder - b.sortOrder);
     for (const p of top) {
       if (handledSlugs.has(p.slug.toLowerCase())) continue;
       out.push({
@@ -94,7 +96,7 @@ export function buildMenuEntries(
       });
     }
   } else {
-    const top = pages.filter(p => !p.parentId).sort((a, b) => a.sortOrder - b.sortOrder);
+    const top = pages.filter(p => !p.parentId && p.pageType !== 'blog').sort((a, b) => a.sortOrder - b.sortOrder);
     for (const p of top) {
       out.push({
         url: getFullPath(p, byId),

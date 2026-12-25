@@ -1,5 +1,5 @@
 import type { BlockData } from '@/lib/blocks/types';
-import type { BreadcrumbEntry } from '@/lib/page-utils';
+import type { BreadcrumbEntry, BlogPost } from '@/lib/page-utils';
 
 import HeroBlock from './HeroBlock';
 import SearchBlock from './SearchBlock';
@@ -57,6 +57,7 @@ import FloatingChatBlock from './FloatingChatBlock';
 import FullColumnBlock from './FullColumnBlock';
 import ChatBlock from './ChatBlock';
 import ExistingProductsBlock from './ExistingProductsBlock';
+import ProductCardBlock from './ProductCardBlock';
 import ProductsGalleryBlock from './ProductsGalleryBlock';
 
 interface RawChild {
@@ -72,6 +73,8 @@ interface BlockRendererProps {
   blocks?: RawChild[];
   /** Only consumed by BreadcrumbBlock — precomputed by the page route from the page hierarchy. */
   breadcrumb?: BreadcrumbEntry[];
+  /** Only consumed by BlogListBlock — the blog pages, loaded by the page route. */
+  posts?: BlogPost[];
 }
 
 function renderChildren(blocks: RawChild[] | undefined) {
@@ -81,12 +84,12 @@ function renderChildren(blocks: RawChild[] | undefined) {
   });
 }
 
-export default function BlockRenderer({ type, data, blockId, blocks, breadcrumb }: BlockRendererProps) {
+export default function BlockRenderer({ type, data, blockId, blocks, breadcrumb, posts }: BlockRendererProps) {
   switch (type) {
     case 'HeroBlock':         return <HeroBlock data={data} blockId={blockId} />;
     case 'SearchBlock':       return <SearchBlock data={data} />;
     case 'BreadcrumbBlock':   return <BreadcrumbBlock data={data} trail={breadcrumb ?? []} />;
-    case 'BlogListBlock':     return <BlogListBlock data={data} />;
+    case 'BlogListBlock':     return <BlogListBlock data={data} blogPages={posts} />;
     case 'BlogPostCardBlock': return <BlogPostCardBlock data={data} />;
     case 'TextBlock':         return <TextBlock data={data} blockId={blockId} />;
     case 'ImageBlock':        return <ImageBlock data={data} />;
@@ -132,6 +135,7 @@ export default function BlockRenderer({ type, data, blockId, blocks, breadcrumb 
     case 'TestimonialsBlock': return <TestimonialsBlock data={data} blocks={blocks} />;
     case 'TimelineBlock':     return <TimelineBlock data={data} blocks={blocks} />;
     case 'FAQBlock':          return <FAQBlock data={data} blocks={blocks} blockId={blockId} />;
+    case 'ProductCardBlock':  return <ProductCardBlock data={data} />;
     case 'ProductsGalleryBlock': return <ProductsGalleryBlock data={data} blocks={blocks} />;
 
     case 'FullColumnBlock': {

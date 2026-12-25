@@ -4,7 +4,7 @@
 import { prisma } from '@/lib/db';
 import BlockRenderer from '@/components/blocks/BlockRenderer';
 import type { BlockData } from '@/lib/blocks/types';
-import { getBreadcrumbTrail } from '@/lib/page-utils';
+import { getBreadcrumbTrail, getBlogPosts } from '@/lib/page-utils';
 
 export async function loadPreviewPage(id: string) {
   return prisma.page.findUnique({
@@ -31,6 +31,7 @@ export async function PagePreviewContent({ page }: { page: PreviewPage }) {
 
   const hasBreadcrumb = allBlocks.some(b => b.type === 'BreadcrumbBlock');
   const breadcrumb = hasBreadcrumb ? await getBreadcrumbTrail(page) : undefined;
+  const posts = allBlocks.some(b => b.type === 'BlogListBlock') ? await getBlogPosts() : undefined;
 
   return (
     <main style={{ backgroundColor: bgColor, minHeight: '100vh', width: '100%' }}>
@@ -53,6 +54,7 @@ export async function PagePreviewContent({ page }: { page: PreviewPage }) {
                 blockId={block.id}
                 blocks={children.map(c => ({ id: c.id, type: c.type, jsonData: c.jsonData }))}
                 breadcrumb={breadcrumb}
+                posts={posts}
               />
             </div>
           );

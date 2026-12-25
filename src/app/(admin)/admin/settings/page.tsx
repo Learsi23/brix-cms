@@ -17,6 +17,7 @@ interface SocialMedia {
 }
 
 interface NavbarSettings {
+  siteName?: string;
   backgroundColor: string;
   textColor: string;
   logo: string;
@@ -43,6 +44,8 @@ interface FooterSettings {
   socialMediaColumnTitle: string;
   socialMedia: SocialMedia[];
   showCopyrightRow: boolean;
+  /** Missing on sites made before 2.6: the link was always shown. */
+  showBuiltWith?: boolean;
   companyName: string;
   companyNumber: string;
   copyrightText: string;
@@ -307,6 +310,10 @@ export default function SettingsPage() {
                 </div>
               </div>
               <div>
+                <label className={labelCls}>Site Name (shown when there is no logo)</label>
+                <input value={settings.navbar.siteName ?? ''} onChange={e => updateNavbar('siteName', e.target.value)} placeholder="My site" className={inputCls} />
+              </div>
+              <div>
                 <label className={labelCls}>Logo URL</label>
                 <input value={settings.navbar.logo} onChange={e => updateNavbar('logo', e.target.value)} placeholder="/uploads/logo.png" className={`${inputCls} font-mono text-xs`} />
               </div>
@@ -491,6 +498,10 @@ export default function SettingsPage() {
               <label className="flex items-center gap-2 cursor-pointer">
                 <input type="checkbox" checked={settings.footer.showHorizontalLine} onChange={e => updateFooter('showHorizontalLine', e.target.checked)} className="w-4 h-4 accent-emerald-600 rounded" />
                 <span className="text-sm text-slate-600">Show horizontal line</span>
+              </label>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" checked={settings.footer.showBuiltWith ?? true} onChange={e => updateFooter('showBuiltWith', e.target.checked)} className="w-4 h-4 accent-emerald-600 rounded" />
+                <span className="text-sm text-slate-600">Show &ldquo;Built with Brix&rdquo;</span>
               </label>
             </div>
           </div>

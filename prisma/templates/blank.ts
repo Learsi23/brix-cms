@@ -1,0 +1,52 @@
+import { block, type Template } from './types';
+
+export const blank: Template = {
+  siteName: 'My site',
+  placeholder: true,
+  colors: { background: '#FFFFFF', text: '#111827', footerBackground: '#F8FAFC', footerText: '#475569' },
+  theme: { palette: ['#4F46E5', '#111827', '#F8FAFC', '#22C55E', '#F59E0B', '#EC4899'], fontFamily: 'system-ui' },
+  pages: [{
+    title: 'Home',
+    slug: '',
+    description: 'A new website made with Brix.',
+    blocks: [
+      block('HeroBlock', {
+        Title: 'Your site is ready 🎉',
+        TitleColor: '#111827',
+        Subtitle: 'This page is made with Brix blocks. Open the admin panel to change it, or build your own.',
+        SubtitleColor: '#475569',
+        BackgroundColor: '#EEF2FF',
+        Height: 'half-screen',
+        ButtonText: 'Open the admin panel',
+        ButtonUrl: '/admin',
+        ButtonColor: '#4F46E5',
+      }),
+      block('FeatureGridBlock', {
+        title: 'Three first steps',
+        titleColor: '#111827',
+        columns: '3',
+        paddingY: '4rem',
+        icon1: 'fa-pen', icon1Color: '#4F46E5',
+        title1: '1. Edit this page',
+        description1: 'Go to Pages, open Home and click any block to change its text, colors and pictures.',
+        icon2: 'fa-palette', icon2Color: '#EC4899',
+        title2: '2. Choose your style',
+        description2: 'Set the colors and font of the whole site in Theme, and your name and menu in Navbar & Footer.',
+        icon3: 'fa-plus', icon3Color: '#22C55E',
+        title3: '3. Create a page',
+        description3: 'Add a page and build it with more than 50 blocks: gallery, pricing, contact form, map and more.',
+      }),
+      block('CTABannerBlock', {
+        Title: 'Made with Brix',
+        Subtitle: 'Free and open source, by Brix Studio. Questions or ideas? Write to hej@brixstudiolabs.com',
+        BackgroundColor: '#312E81',
+        BackgroundColor2: '#4F46E5',
+        PaddingY: '4rem',
+        Btn1Text: '⭐ Star on GitHub',
+        Btn1Url: 'https://github.com/Learsi23/brix-cms',
+        Btn2Text: 'Brix Studio',
+        Btn2Url: 'https://brixstudiolabs.com',
+      }),
+    ],
+  }],
+};

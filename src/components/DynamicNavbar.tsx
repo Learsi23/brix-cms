@@ -13,6 +13,7 @@ interface MenuItem {
 }
 
 interface NavbarSettings {
+  siteName: string;
   backgroundColor: string;
   textColor: string;
   logo: string;
@@ -26,6 +27,7 @@ interface NavbarSettings {
 }
 
 const DEFAULTS: NavbarSettings = {
+  siteName: '',
   backgroundColor: '#ffffff',
   textColor: '#000000',
   logo: '',
@@ -54,17 +56,19 @@ export default async function DynamicNavbar() {
   const publishedPages: PageNode[] = await prisma.page.findMany({
     where: { isPublished: true },
     orderBy: { sortOrder: 'asc' },
-    select: { id: true, title: true, slug: true, parentId: true, sortOrder: true, isPublished: true },
+    select: { id: true, title: true, slug: true, parentId: true, sortOrder: true, isPublished: true, pageType: true },
   });
 
   const menuEntries = buildMenuEntries(settings.menuItems ?? [], publishedPages);
   const byId = new Map(publishedPages.map(p => [p.id, p]));
   const mobileEntries: FlatEntry[] = (settings.menuItems ?? []).length > 0
     ? menuEntries.flatMap(e => [{ url: e.url, text: e.text }, ...e.children.map(c => ({ url: c.url, text: c.text }))])
-    : publishedPages.map(p => ({ url: getFullPath(p, byId), text: p.title }));
+    : publishedPages.filter(p => p.pageType !== 'blog').map(p => ({ url: getFullPath(p, byId), text: p.title }));
 
   const navClasses = [
     settings.paddingVertical || 'py-3',
+    // Same height as the space the public layout leaves for the menu.
+    'min-h-[78px] flex items-center',
     settings.isSticky ? 'fixed top-0 left-0 right-0 w-full z-50' : 'relative',
     settings.hasShadow ? 'shadow-md' : '',
   ].filter(Boolean).join(' ');
@@ -76,7 +80,7 @@ export default async function DynamicNavbar() {
           {settings.logo ? (
             <img src={settings.logo} alt={settings.logoAltText} style={{ width: settings.logoWidth }} />
           ) : (
-            <span className="text-xl font-bold" style={{ color: settings.textColor }}>Brix</span>
+            <span className="text-xl font-bold" style={{ color: settings.textColor }}>{settings.siteName || 'Brix'}</span>
           )}
         </Link>
 

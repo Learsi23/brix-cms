@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.6.0
+
+### New
+- **Starter sites**: choose blank, portfolio, restaurant, shop or blog when you create a project
+- The old demo pages are gone. A blank site starts with one welcome page
+- The **Blog list** block shows your Blog pages by itself, newest first
+- Site name in the menu when there is no logo (**Navbar & Footer**)
+- "Built with Brix" in the footer can be turned off
+- Price and button color in the **Product card** block
+
+### Fixed
+- Pages no longer name another address as the original one. Set `NEXT_PUBLIC_BASE_URL` to your own
+- The **Product card** block is shown on the site
+- The **Gallery** block works in grid and masonry layout
+- The **Newsletter** form fits on narrow phones
+- **Image + text** shows the picture above the text on phones
+- Running `npm run setup` again keeps your menu, footer and theme
+- Blog posts are not added to the menu
+
 ## 2.5.1
 
 - Added this changelog and a "What's new" section in the README. No code changes.

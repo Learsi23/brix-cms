@@ -20,6 +20,11 @@ No vendor lock-in. Your data, your server, your rules.
 
 ---
 
+## What's new in 2.6
+
+- **Starter sites** — begin with a portfolio, restaurant, shop or blog
+- The blog list fills itself with your Blog pages
+
 ## What's new in 2.5
 
 - **Important security update** — we recommend that everyone upgrades
@@ -46,6 +51,26 @@ Open [http://localhost:3000/admin](http://localhost:3000/admin)
 prints it once. To choose your own, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env` first.
 
 Locked out? `npx tsx prisma/check-admin.ts you@example.com` sets a new password and turns 2FA off.
+
+### Starter sites
+
+The installer asks which site to start from. To choose without being asked:
+
+```bash
+npx create-brix-app my-site --template restaurant
+```
+
+| Template | What you get |
+|---|---|
+| `blank` | One welcome page to replace with your own |
+| `portfolio` | Work, about and contact pages |
+| `restaurant` | Menu with prices, opening hours and table requests |
+| `shop` | A product catalogue. Visitors order by message; there is no online payment |
+| `blog` | Posts, about page and newsletter |
+
+Texts and pictures are samples: change them in the admin panel.
+
+Cloned from GitHub? Use `npm run setup -- --template restaurant`.
 
 ### Alternative — clone from GitHub
 
@@ -163,7 +188,7 @@ src/
   lib/db.ts              → Prisma client singleton
 prisma/
   schema.prisma          → Page, Block, SiteConfig, User, Media models
-  seed.ts                → Default admin user + demo pages
+  seed.ts                → First admin user + starter site (prisma/templates)
 ```
 
 **Block registry pattern** — each block is self-describing. A block definition declares its type, label, fields, and defaults. The editor and renderer both use the same definition — no duplication.
@@ -256,8 +281,7 @@ Features planned or in active development:
 ## Community
 
 Join the conversation:
-- [GitHub Discussions](https://github.com/Learsi23/brix-cms/discussions) — ask questions, share your projects, feedback
-- [Issues](https://github.com/Learsi23/brix-cms/issues) — report bugs
+- [GitHub Issues](https://github.com/Learsi23/brix-cms/issues) — ask questions, report bugs, share your projects
 
 ---
 

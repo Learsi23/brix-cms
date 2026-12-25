@@ -63,7 +63,7 @@ export default function NewsletterBlock({ data }: NewsletterBlockProps) {
               onChange={e => setEmail(e.target.value)}
               placeholder="your@email.com"
               required
-              className="flex-1 px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-gray-400"
+              className="flex-1 min-w-0 px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-gray-400"
             />
             <button
               type="submit"

@@ -2,9 +2,10 @@
 // Resuelve el slug por segmentos para soportar subpages: /parent/child/grandchild
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/db';
+import { siteUrl } from '@/lib/site-url';
 import BlockRenderer from '@/components/blocks/BlockRenderer';
 import type { BlockData } from '@/lib/blocks/types';
-import { resolvePageByPath, getBreadcrumbTrail } from '@/lib/page-utils';
+import { resolvePageByPath, getBreadcrumbTrail, getBlogPosts } from '@/lib/page-utils';
 
 export default async function CmsPage({ params }: { params: Promise<{ slug?: string[] }> }) {
   const { slug: slugParts = [] } = await params;
@@ -51,6 +52,7 @@ export default async function CmsPage({ params }: { params: Promise<{ slug?: str
 
   const hasBreadcrumb = page.blocks.some(b => b.type === 'BreadcrumbBlock');
   const breadcrumb = hasBreadcrumb ? await getBreadcrumbTrail(page) : undefined;
+  const posts = page.blocks.some(b => b.type === 'BlogListBlock') ? await getBlogPosts() : undefined;
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: bgColor }}>
@@ -68,6 +70,7 @@ export default async function CmsPage({ params }: { params: Promise<{ slug?: str
                 jsonData: c.jsonData,
               }))}
               breadcrumb={breadcrumb}
+              posts={posts}
             />
           </div>
         );
@@ -96,10 +99,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug?: st
     }
   }
 
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://brix-cms.com';
-  const pageUrl = joined ? `${baseUrl}/${joined}` : baseUrl;
+  const baseUrl = siteUrl();
+  const pageUrl = baseUrl && (joined ? `${baseUrl}/${joined}` : baseUrl);
 
   return {
+    metadataBase: baseUrl ? new URL(baseUrl) : undefined,
     title: page?.title || 'Brix',
     description: page?.description || '',
     keywords: page?.metaKeywords || undefined,
@@ -117,8 +121,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug?: st
       description: page?.description || '',
       images: page?.ogImage ? [page.ogImage] : [],
     },
-    alternates: {
-      canonical: pageUrl,
-    },
+    alternates: pageUrl ? { canonical: pageUrl } : undefined,
   };
 }

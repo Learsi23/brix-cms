@@ -2,7 +2,6 @@
 
 import { getFieldValue } from '@/lib/blocks/types';
 import type { BlockData } from '@/lib/blocks/types';
-import Image from 'next/image';
 import { useState } from 'react';
 
 /**
@@ -118,7 +117,8 @@ export default function GalleryBlock({ data, blocks = [] }: GalleryBlockProps) {
          */
         <div className="columns-2 md:columns-3 gap-4 space-y-4">
           {images.map((img, i) => (
-            <Image
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
               key={i}
               src={img.src}
               alt={img.alt}
@@ -132,7 +132,8 @@ export default function GalleryBlock({ data, blocks = [] }: GalleryBlockProps) {
          */
         <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
           {images.map((img, i) => (
-            <Image
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
               key={i}
               src={img.src}
               alt={img.alt}

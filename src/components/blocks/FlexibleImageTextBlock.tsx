@@ -61,11 +61,11 @@ export default function FlexibleImageTextBlock({ data }: { data: BlockData }) {
         <div className="absolute inset-0 bg-black" style={{ opacity: parseFloat(bgOpacity) }} />
       )}
 
-      <div className={`relative z-10 flex ${isRow ? 'flex-row' : 'flex-col'} ${isReverse ? 'flex-row-reverse' : ''} ${gap} ${alignMap[vAlign] ?? 'items-center'}`}>
+      <div className={`relative z-10 flex max-w-7xl mx-auto flex-col ${isReverse ? 'md:flex-row-reverse' : isRow ? 'md:flex-row' : ''} ${gap} ${alignMap[vAlign] ?? 'items-center'}`}>
         {/* Imagen */}
         {image && (
-          <div className={`${isRow ? 'flex-1' : 'w-full'}`}>
-            // eslint-disable-next-line @next/next/no-img-element
+          <div className={`${isRow ? 'w-full md:flex-1' : 'w-full'}`}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={image}
               alt=""
@@ -75,7 +75,7 @@ export default function FlexibleImageTextBlock({ data }: { data: BlockData }) {
         )}
 
         {/* Texto */}
-        <div className={`${isRow ? 'flex-1' : 'w-full'}`}>
+        <div className={`${isRow ? 'w-full md:flex-1' : 'w-full'}`}>
           {title && (
             <h2 className={`${titleSize} ${titleWeight} ${titleMb}`} style={{ color: titleColor }}>
               {title}
