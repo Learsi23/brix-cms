@@ -1,0 +1,179 @@
+// PostgreSQL variant of prisma/schema.prisma — identical models, different datasource.
+//
+// Prisma's `provider` (sqlite/postgresql/mysql) is a build-time choice baked into the
+// generated client, not a runtime switch like .NET's DatabaseProvider config — so instead
+// of one schema that reads the provider from an env var (Prisma doesn't support that),
+// this repo ships one schema file per provider and a script swaps the active one:
+//
+//   npm run db:use:postgresql   # copies this file over prisma/schema.prisma, then generates
+//   npm run db:use:sqlite       # switches back to the committed SQLite schema
+//
+// Keep this file's models in sync with prisma/schema.prisma by hand — see scripts/switch-db-provider.mjs.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Page {
+  id           String    @id @default(cuid())
+  title        String
+  slug         String
+  description  String?
+  ogImage      String?
+  metaKeywords String?
+  jsonData    String?
+  isPublished Boolean   @default(false)
+  publishedAt DateTime?
+  sortOrder   Int       @default(0)
+  pageType    String    @default("standard")
+  isSeed      Boolean   @default(false)
+
+  parentId  String?
+  parent    Page?   @relation("PageHierarchy", fields: [parentId], references: [id])
+  children  Page[]  @relation("PageHierarchy")
+
+  blocks    Block[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([slug, parentId])
+  @@index([isPublished])
+  @@index([parentId])
+}
+
+model Block {
+  id        String   @id @default(cuid())
+  type      String
+  sortOrder Int      @default(0)
+  jsonData  String?
+  pageId    String
+  page      Page     @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  parentId  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([pageId])
+  @@index([parentId])
+}
+
+model PageVersion {
+  id             String   @id @default(cuid())
+  pageId         String
+  createdAt      DateTime @default(now())
+  createdByEmail String?
+  label          String   @default("Autosave")
+
+  // Snapshotted page fields (everything the publish endpoint can change).
+  title        String
+  slug         String?
+  jsonData     String?
+  description  String?
+  ogImage      String?
+  metaKeywords String?
+
+  // JSON array of { originalId, type, jsonData, sortOrder, parentId }.
+  blocksJson String @default("[]")
+
+  @@index([pageId])
+}
+
+model DocumentChunk {
+  id         String   @id @default(cuid())
+  documentId String
+  pageNumber Int
+  text       String
+  embedding  String
+  createdAt  DateTime @default(now())
+
+  @@index([documentId])
+}
+
+model SiteConfig {
+  id    String @id @default(cuid())
+  key   String @unique
+  value String
+}
+
+model Media {
+  id        String   @id @default(cuid())
+  filename  String
+  path      String   @unique
+  folder    String   @default("")
+  type      String
+  size      Int
+  mimeType  String
+  width     Int?
+  height    Int?
+  createdAt DateTime @default(now())
+}
+
+model User {
+  id               String   @id @default(cuid())
+  email            String   @unique
+  password         String
+  name             String?
+  role             String   @default("member")
+  permissions      String   @default("[]")
+  twoFactorEnabled Boolean  @default(false)
+  twoFactorSecret  String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model Product {
+  id            String   @id @default(cuid())
+  name          String
+  description   String?
+  price         Float
+  originalPrice Float?
+  stock         Int      @default(0)
+  category      String?
+  badge         String?
+  imageUrl      String?
+  slug          String   @unique @default("")
+  isActive      Boolean  @default(true)
+  isFeatured    Boolean  @default(false)
+  sizes         String?
+  colors        String?
+  rating        Float?
+  reviewCount   Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([slug])
+  @@index([isActive])
+  @@index([category])
+}
+
+model Order {
+  id          String   @id @default(cuid())
+  status      String   @default("pending")
+  total        Float
+  customerEmail String?
+  customerName String?
+  shippingAddress String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  orderItems  OrderItem[]
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String?
+  productName String
+  quantity  Int
+  price     Float
+  createdAt DateTime @default(now())
+
+  @@index([orderId])
+}
