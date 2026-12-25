@@ -20,6 +20,18 @@ No vendor lock-in. Your data, your server, your rules.
 
 ---
 
+## What's new in 2.5
+
+- **Important security update** — we recommend that everyone upgrades
+- Site-wide themes, page history and live preview
+- Messages page for contact forms and newsletter sign-ups
+- Chatbot that answers from your own PDFs, and AI fill for blocks
+- New blocks: blog, site search, breadcrumb and button
+
+See the [changelog](https://github.com/Learsi23/brix-cms/blob/main/CHANGELOG.md) for the full list and upgrade notes.
+
+---
+
 ## Quick Start
 
 ```bash
